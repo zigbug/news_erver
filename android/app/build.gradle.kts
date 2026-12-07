@@ -1,9 +1,13 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // Reads android/app/google-services.json (kept local, git-ignored).
-    id("com.google.gms.google-services")
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.lifecycle("google-services.json not found: Firebase plugin not applied.")
 }
 
 android {
