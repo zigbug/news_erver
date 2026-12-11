@@ -22,6 +22,11 @@ dependencies:
   firebase_core: ^5.0.0
   firebase_messaging: ^17.0.0
   flutter_local_notifications: ^19.4.2
+  package_info_plus: ^8.0.0
+  update_from_server:
+    git:
+      url: https://github.com/zigbug/update_from_server.git
+      ref: 02c3d48
 
 dev_dependencies:
   flutter_test:
