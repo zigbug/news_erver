@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:update_from_server/update_from_server.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/theme/retro_theme.dart';
@@ -36,11 +37,11 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     final autoConnect =
         context.read<SettingsCubit>().state.settings.connection.autoConnect;
-    if (autoConnect) {
-      // Kick the link up once the first frame is on screen. A failed connect
-      // (no base URL, hub down) must not crash: the UI drops to OFFLINE.
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (autoConnect) {
+        // Kick the link up once the first frame is on screen. A failed connect
+        // (no base URL, hub down) must not crash: the UI drops to OFFLINE.
         final connection =
             context.read<SettingsCubit>().state.settings.connection;
         talker.info(
@@ -54,7 +55,24 @@ class _AppShellState extends State<AppShell> {
           // Surfaced through the status stream as OFFLINE.
           talker.handle(e, st, 'connect failed');
         }
-      });
+      }
+      await _checkForUpdate();
+    });
+  }
+
+  Future<void> _checkForUpdate() async {
+    try {
+      final client = OtaClient(
+        baseUrl: 'https://updates.905911.ru:8450',
+        appKey: 'news_erver',
+      );
+      try {
+        await checkAndPromptUpdate(context, client: client, channel: 'stable');
+      } finally {
+        client.close();
+      }
+    } catch (e, st) {
+      talker.handle(e, st, 'update check failed');
     }
   }
 
